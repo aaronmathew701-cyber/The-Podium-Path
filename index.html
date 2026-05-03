@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Podium Path | Custom Hub</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;500;700&family=Public+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0f766e; /* Default Teal */
+            --bg-color: #f0fdfa;
+            --card-bg: #ffffff;
+        }
+
+        body {
+            font-family: 'Public Sans', sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            transition: 0.3s;
+        }
+
+        header {
+            background-color: var(--primary);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+            font-family: 'Lexend', sans-serif;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .container { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
+
+        /* Customization Controls */
+        .settings-panel {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            border: 2px dashed var(--primary);
+        }
+
+        .input-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        input, select {
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .btn-main { background: var(--primary); color: white; }
+        .btn-outline { background: transparent; border: 1px solid var(--primary); color: var(--primary); }
+
+        /* The Grid */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+            position: relative;
+            border-top: 5px solid var(--primary);
+        }
+
+        .card h3 { 
+            font-family: 'Lexend', sans-serif; 
+            margin: 10px 0; 
+            font-size: 1.5rem;
+        }
+
+        .category-pill {
+            font-size: 0.7rem;
+            background: #ccfbf1;
+            color: #0d9488;
+            padding: 4px 12px;
+            border-radius: 50px;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .study-tool-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+
+        .link-area {
+            font-weight: 600;
+            color: var(--primary);
+            text-decoration: none;
+            display: inline-block;
+            margin-top: 10px;
+        }
+
+        .delete-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #fee2e2;
+            color: #b91c1c;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+
+<header id="mainHeader">
+    <h1>The Podium Path</h1>
+    <p>Personal HOSA Excellence Dashboard</p>
+</header>
+
+<div class="container">
+    <!-- SETTINGS PANEL -->
+    <div class="settings-panel">
+        <h3 style="margin-top:0">Control Center</h3>
+        <div class="input-row">
+            <input type="text" id="compName" placeholder="Competition Name">
+            <input type="text" id="compCat" placeholder="Category (e.g. Nursing)">
+            <input type="text" id="compTool" placeholder="Study Method/Tool">
+            <input type="text" id="compLink" placeholder="Paste Study Link Here">
+            <button class="btn btn-main" onclick="addCard()">Add Competition</button>
+        </div>
+        <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
+        <div class="input-row">
+            <label>Theme Color: </label>
+            <input type="color" id="themeColor" value="#0f766e" onchange="updateTheme()">
+            <button class="btn btn-outline" onclick="clearData()">Reset All Data</button>
+        </div>
+    </div>
+
+    <!-- CARDS DISPLAY -->
+    <div class="grid" id="cardGrid"></div>
+</div>
+
+<script>
+    // Initialize data from storage or defaults
+    let cards = JSON.parse(localStorage.getItem('hosaCards')) || [
+        { 
+            name: "Clinical Nursing", 
+            cat: "Health Professions", 
+            tool: "Active Recall Skills Checklist", 
+            link: "https://hosa.org" 
+        }
+    ];
+
+    let currentTheme = localStorage.getItem('hosaTheme') || '#0f766e';
+
+    function init() {
+        document.documentElement.style.setProperty('--primary', currentTheme);
+        document.getElementById('themeColor').value = currentTheme;
+        render();
+    }
+
+    function render() {
+        const grid = document.getElementById('cardGrid');
+        grid.innerHTML = '';
+
+        cards.forEach((card, index) => {
+            grid.innerHTML += `
+                <div class="card">
+                    <button class="delete-btn" onclick="deleteCard(${index})">✕ Remove</button>
+                    <span class="category-pill">${card.cat}</span>
+                    <h3>${card.name}</h3>
+                    <div class="study-tool-box">
+                        <strong>Method:</strong> ${card.tool}
+                    </div>
+                    <a href="${card.link}" target="_blank" class="link-area">Open Study Resources →</a>
+                </div>
+            `;
+        });
+
+        localStorage.setItem('hosaCards', JSON.stringify(cards));
+    }
+
+    function addCard() {
+        const name = document.getElementById('compName').value;
+        const cat = document.getElementById('compCat').value;
+        const tool = document.getElementById('compTool').value;
+        const link = document.getElementById('compLink').value;
+
+        if (name && link) {
+            cards.push({ name, cat, tool, link });
+            render();
+            // Clear fields
+            document.getElementById('compName').value = '';
+            document.getElementById('compCat').value = '';
+            document.getElementById('compTool').value = '';
+            document.getElementById('compLink').value = '';
+        } else {
+            alert("Please provide at least a Name and a Link!");
+        }
+    }
+
+    function deleteCard(index) {
+        cards.splice(index, 1);
+        render();
+    }
+
+    function updateTheme() {
+        const color = document.getElementById('themeColor').value;
+        document.documentElement.style.setProperty('--primary', color);
+        localStorage.setItem('hosaTheme', color);
+    }
+
+    function clearData() {
+        if(confirm("Are you sure you want to delete all your saved links?")) {
+            localStorage.clear();
+            location.reload();
+        }
+    }
+
+    init();
+</script>
+
+</body>
+</html>
